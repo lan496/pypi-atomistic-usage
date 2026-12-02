@@ -347,7 +347,10 @@ def write_data(packages: dict[str, dict]) -> None:
     for key in keys:
         metas[key] = fetch_pypi(key)
         time.sleep(PYPI_INTERVAL_S)
-    last = date.fromisoformat(clickpy("SELECT max(date) AS d FROM pypi.pypi_downloads_per_day")[0]["d"])
+    # one project that is downloaded every day: the whole view is over the 10^9-row read limit
+    last = date.fromisoformat(
+        clickpy("SELECT max(date) AS d FROM pypi.pypi_downloads_per_day WHERE project = 'numpy'")[0]["d"]
+    )
     first = last - timedelta(days=DAILY_DAYS - 1)
     dates = [first + timedelta(days=i) for i in range(DAILY_DAYS)]
     daily = fetch_series(keys, "date", first, last)
